@@ -25,3 +25,16 @@ def test_not_found_has_no_sources():
 def test_no_passages_skips_the_model():
     result = answer("q", "id", FakeStore([]), llm=None)
     assert result["answer"] == NOT_FOUND
+
+
+def test_follow_up_uses_the_previous_question():
+    seen = []
+
+    class Recorder(FakeStore):
+        def search(self, question, document_id, top_k):
+            seen.append(question)
+            return self.hits
+
+    past = [{"question": "Where is NTHU?", "answer": "Taiwan."}]
+    answer("which city?", ["a", "b"], Recorder([HIT]), lambda s, u: "x", past)
+    assert seen == ["Where is NTHU? which city?"] * 2

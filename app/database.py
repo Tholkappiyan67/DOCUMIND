@@ -38,7 +38,7 @@ class Database:
                  "VALUES (?, ?, ?)", (document_id, filename, chunk_count))
 
     def delete_document(self, document_id: str):
-        self.run("DELETE FROM messages WHERE document_id = ?", (document_id,))
+        self.run("DELETE FROM messages WHERE document_id LIKE ?", (f"%{document_id}%",))
         self.run("DELETE FROM documents WHERE id = ?", (document_id,))
 
     def add_message(self, document_id: str, question: str, result: dict):

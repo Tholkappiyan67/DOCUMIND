@@ -33,7 +33,7 @@ def upload(client):
 
 def test_upload_chat_history_delete(client):
     doc_id = upload(client).json()["id"]
-    reply = client.post("/chat", json={"document_id": doc_id, "question": "Hi?"})
+    reply = client.post("/chat", json={"document_ids": [doc_id], "question": "Hi?"})
     assert reply.json()["answer"] == "An answer."
     assert len(client.get("/chat/history").json()) == 1
     assert client.delete(f"/documents/{doc_id}").status_code == 204

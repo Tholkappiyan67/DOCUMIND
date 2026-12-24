@@ -2,7 +2,7 @@ from functools import lru_cache
 
 from fastapi import Depends, FastAPI, HTTPException, UploadFile
 
-from app.config import MAX_FILE_SIZE_BYTES
+from app.config import LLM_MODEL, MAX_FILE_SIZE_BYTES
 from app.database import Database
 from app.ingestion.chunker import chunk_document
 from app.ingestion.loader import load_document
@@ -41,7 +41,7 @@ def find_document(document_id: str, db) -> dict:
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "model": LLM_MODEL}
 
 
 @app.post("/documents/upload", status_code=201)
@@ -80,12 +80,17 @@ def delete_document(document_id: str, db=Depends(get_db),
 @app.post("/chat", response_model=ChatResponse)
 def chat(request: ChatRequest, db=Depends(get_db), store=Depends(get_store),
          llm=Depends(get_llm)):
-    find_document(request.document_id, db)
+    ids = sorted(set(request.document_ids))
+    for document_id in ids:
+        find_document(document_id, db)
+    key = ",".join(ids)                               # names this conversation
+    past = [m for m in db.history() if m["document_id"] == key
+            and m["sources"]][-2:]                    # memory: last 2 answers
     try:
-        result = answer(request.question, request.document_id, store, llm)
+        result = answer(request.question, ids, store, llm, past)
     except LLMError as error:
-        raise HTTPException(503, str(error))         # service unavailable
-    db.add_message(request.document_id, request.question, result)
+        raise HTTPException(503, str(error))
+    db.add_message(key, request.question, result)
     return result
 
 
@@ -95,9 +100,11 @@ def history(db=Depends(get_db)):
 
 
 @app.delete("/chat/history", status_code=204)
-def clear_history(db=Depends(get_db)):
-    db.run("DELETE FROM messages")
-    
+def clear_history(conversation: str | None = None, db=Depends(get_db)):
+    if conversation:
+        db.run("DELETE FROM messages WHERE document_id = ?", (conversation,))
+    else:
+        db.run("DELETE FROM messages")
 
 
 def save(db, document_id: str, title: str, work):
@@ -129,8 +136,7 @@ def compare_documents(request: CompareRequest, db=Depends(get_db),
     second = store.get_all(request.other_id)
     return save(db, request.document_id, f"Compare with {other['filename']}",
                 lambda: compare(first, second, llm))
-    
-    
+
 
 @app.get("/documents/{document_id}/questions")
 def questions(document_id: str, db=Depends(get_db), store=Depends(get_store),

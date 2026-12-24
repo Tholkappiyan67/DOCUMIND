@@ -23,11 +23,13 @@ def make_batches(parts: list[str], max_words: int = 1200) -> list[str]:
         batches.append("\n\n".join(current))
     return batches
 
+
 def pick(texts: list[str], limit: int = 8) -> list[str]:
     if len(texts) <= limit:
         return texts
     step = (len(texts) - 1) / (limit - 1)      # spread from first to last
     return [texts[round(i * step)] for i in range(limit)]
+
 
 def summarize(texts: list[str], style: str = "summary", llm=generate) -> str:
     batches = make_batches(pick(texts))
@@ -41,8 +43,7 @@ def compare(first: list[str], second: list[str], llm=generate) -> str:
     b = summarize(second, llm=llm)
     return llm("Compare the two summaries: similarities, then differences. "
                "Use only the summaries.", f"Document A: {a}\n\nDocument B: {b}")
-    
-    
+
 
 def suggest_questions(texts: list[str], llm=generate) -> list[str]:
     reply = llm("Write 3 short questions that this text answers. "

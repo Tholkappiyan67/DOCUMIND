@@ -1,0 +1,9 @@
+[theme]
+primaryColor = "#6366f1"
+baseRadius = "0.75rem"
+
+[server]
+maxUploadSize = 10
+
+[client]
+toolbarMode = "viewer"
