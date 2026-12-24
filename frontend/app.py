@@ -13,6 +13,7 @@ CSS = """<style>
 .hero h1 {color: white; font-size: 1.8rem; margin: 0; padding: 0;}
 .hero p {margin: .3rem 0 0; opacity: .85;}
 [data-testid="stSidebar"] {border-right: 1px solid rgba(128,128,128,.2);}
+[data-testid="stBottomBlockContainer"] {max-width: 60rem;}
 </style>"""
 
 
