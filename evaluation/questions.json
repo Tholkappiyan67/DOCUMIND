@@ -1,0 +1,16 @@
+[
+  {"question": "How much did Fed-EcoLight reduce CO2 emissions compared to Fixed-Time Control?",
+   "evidence": "22.4", "expected": ["22.4"]},
+  {"question": "What is the average CO2 emission of Fed-EcoLight?",
+   "evidence": "105.2", "expected": ["105.2"]},
+  {"question": "How long was the simulation used to measure performance?",
+   "evidence": "24-hour", "expected": ["24"]},
+  {"question": "Which real-world road network was used in the simulation?",
+   "evidence": "Hangzhou", "expected": ["hangzhou"]},
+  {"question": "How many baseline controllers was the framework compared with?",
+   "evidence": "three baseline", "expected": ["three", "3"]},
+  {"question": "What was the total budget of the project?",
+   "evidence": null, "expected": []},
+  {"question": "Which company manufactured the traffic lights?",
+   "evidence": null, "expected": []}
+]
